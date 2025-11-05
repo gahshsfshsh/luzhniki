@@ -1,0 +1,28 @@
+# Cursor Rules for Luzhniki Project
+
+## MCP Servers
+- Use Figma MCP for design imports and component generation
+- Use Shadcn MCP for adding shadcn/ui components
+- Always check if component exists before adding via MCP
+
+## Project Structure
+- Web app: apps/web (Next.js + shadcn/ui)
+- Mobile app: apps/mobile (Flutter)
+- Backend: packages/backend (Fastify + Prisma)
+
+## Design Guidelines
+- Primary color: #22C55E (green)
+- Follow tennis.luzhniki.ru design patterns
+- Use shadcn/ui components where possible
+- Responsive design for all screens
+
+## Code Style
+- TypeScript strict mode
+- Use functional components
+- Follow Next.js App Router conventions
+- Flutter: use Material Design 3
+
+
+
+
+

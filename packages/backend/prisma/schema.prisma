@@ -1,0 +1,205 @@
+// Prisma schema для теннисного клуба Лужники
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Пользователь
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  password      String
+  name          String?
+  phone         String?
+  avatar        String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  bookings      Booking[]
+  memberships   Membership[]
+  visits        Visit[]
+  payments      Payment[]
+}
+
+// Типы кортов
+enum CourtType {
+  TENNIS      // Теннисный корт
+  PADEL       // Падл корт
+  LOCKER      // Шкафчик
+}
+
+// Корты
+model Court {
+  id            String    @id @default(cuid())
+  name          String
+  type          CourtType
+  description   String?
+  image         String?
+  price         Decimal    @db.Decimal(10, 2)
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  bookings      Booking[]
+}
+
+// Бронирования
+model Booking {
+  id            String    @id @default(cuid())
+  userId        String
+  courtId       String
+  date          DateTime
+  startTime     DateTime
+  endTime       DateTime
+  duration      Int       // в минутах
+  totalPrice    Decimal   @db.Decimal(10, 2)
+  status        BookingStatus @default(PENDING)
+  notes         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  user          User      @relation(fields: [userId], references: [id])
+  court         Court     @relation(fields: [courtId], references: [id])
+  payment       Payment?
+}
+
+enum BookingStatus {
+  PENDING       // Ожидает оплаты
+  CONFIRMED     // Подтверждено
+  CANCELLED     // Отменено
+  COMPLETED     // Завершено
+}
+
+// Тип тренировки
+model Training {
+  id            String    @id @default(cuid())
+  coachId       String
+  name          String
+  description   String?
+  price         Decimal   @db.Decimal(10, 2)
+  duration      Int       // в минутах
+  maxParticipants Int     @default(1)
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  bookings      BookingTraining[]
+}
+
+// Тренер
+model Coach {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  phone         String?
+  avatar        String?
+  specialization String?
+  bio           String?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  
+  trainings     Training[]
+  bookings      BookingTraining[]
+}
+
+// Бронирование тренировки
+model BookingTraining {
+  id            String    @id @default(cuid())
+  userId        String
+  trainingId    String
+  coachId       String
+  date          DateTime
+  startTime     DateTime
+  endTime       DateTime
+  totalPrice    Decimal   @db.Decimal(10, 2)
+  status        BookingStatus @default(PENDING)
+  notes         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  training      Training  @relation(fields: [trainingId], references: [id])
+  coach         Coach     @relation(fields: [coachId], references: [id])
+  payment       Payment?
+}
+
+// Типы абонементов
+enum MembershipType {
+  FLEXIBLE      // Гибкий (несколько занятий)
+  MONTHLY       // Месячный
+  QUARTERLY     // Квартальный
+  YEARLY        // Годовой
+  UNLIMITED     // Безлимитный
+}
+
+// Абонементы
+model Membership {
+  id            String         @id @default(cuid())
+  userId        String
+  type          MembershipType
+  name          String
+  description   String?
+  price         Decimal        @db.Decimal(10, 2)
+  visitsCount   Int?           // Количество посещений (для гибкого)
+  validFrom     DateTime
+  validTo       DateTime
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  
+  user          User           @relation(fields: [userId], references: [id])
+  payments      Payment[]
+  visits        Visit[]
+}
+
+// Платежи
+enum PaymentMethod {
+  CASH          // Наличные
+  CARD          // Карта
+  ONLINE        // Онлайн
+  DEPOSIT       // Депозит
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+model Payment {
+  id            String         @id @default(cuid())
+  userId        String
+  amount        Decimal        @db.Decimal(10, 2)
+  method        PaymentMethod
+  status        PaymentStatus  @default(PENDING)
+  bookingId     String?
+  bookingTrainingId String?
+  membershipId  String?
+  transactionId String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  
+  user          User           @relation(fields: [userId], references: [id])
+  membership    Membership?   @relation(fields: [membershipId], references: [id])
+}
+
+// Посещения
+model Visit {
+  id            String    @id @default(cuid())
+  userId        String
+  membershipId  String?
+  bookingId     String?
+  date          DateTime  @default(now())
+  notes         String?
+  createdAt     DateTime  @default(now())
+  
+  user          User      @relation(fields: [userId], references: [id])
+  membership    Membership? @relation(fields: [membershipId], references: [id])
+}
+
+

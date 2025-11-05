@@ -1,0 +1,10 @@
+# Замените пути на ваши реальные пути к Android SDK и Flutter SDK
+
+# Путь к Android SDK
+# Обычно находится в: C:\Users\YourUsername\AppData\Local\Android\Sdk
+# Или: Android Studio → Settings → Android SDK → Android SDK Location
+sdk.dir=C\:\\Users\\YourUsername\\AppData\\Local\\Android\\Sdk
+
+# Путь к Flutter SDK
+# Где вы установили Flutter, например: C:\src\flutter
+flutter.sdk=C\:\\src\\flutter
